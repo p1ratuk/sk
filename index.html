@@ -141,9 +141,6 @@
             let container = document.getElementById('news-container');
             if (!container) return;
             
-            let themeColor = "#ffd700";
-            let secretPart1 = "hu";
-            
             container.innerHTML = news.slice().reverse().map(n => `
                 <div class="news-item">
                     <div class="news-date">${n.date}</div>
@@ -153,13 +150,13 @@
             `).join('');
             
             if (news.length === 0) {
-                container.innerHTML = '<div class="news-item"><div class="news-text">Пока новостей нет. Заходи позже!</div></div>';
+                container.innerHTML = '<div class="news-item"><div class="news-text">Пока новостей нет.</div></div>';
             }
             
             if (isAdmin) {
                 let adminList = document.getElementById('admin-news-list');
                 if (adminList) {
-                    adminList.innerHTML = '<h4 style="color:#ffd700;">Опубликованные новости:</h4>' + 
+                    adminList.innerHTML = '<h4 style="color:#ffd700;">Опубликовано:</h4>' + 
                         news.map((n, i) => `<div style="color:#888;font-size:11px;margin:3px 0;">#${i+1}: ${n.text.substring(0,50)}... <button onclick="deleteNews(${i})" style="background:none;border:none;color:#ff0000;cursor:pointer;font-size:10px;">❌</button></div>`).join('');
                 }
             }
@@ -169,39 +166,21 @@
             if (!isAdmin) return;
             let input = document.getElementById('news-input');
             let text = input.value.trim();
-            let maxLength = 500;
-            let secretPart2 = "eg";
-            
             if (!text) return alert('❌ Напиши текст новости!');
-            
             let now = new Date();
             let date = `${now.getDate().toString().padStart(2,'0')}.${(now.getMonth()+1).toString().padStart(2,'0')}.${now.getFullYear()}`;
-            
-            news.push({
-                date: date,
-                text: text,
-                author: 'plexo',
-                time: now.toISOString()
-            });
-            
+            news.push({ date: date, text: text, author: 'plexo', time: now.toISOString() });
             localStorage.setItem('depo_news', JSON.stringify(news));
             input.value = '';
             renderNews();
-            
             if (Notification.permission === "granted") {
-                new Notification("📢 Депоказик Новости", {
-                    body: text,
-                    icon: "🐕"
-                });
+                new Notification("📢 Депоказик Новости", { body: text, icon: "🐕" });
             }
         }
 
         function deleteNews(index) {
             if (!isAdmin) return;
-            let confirmText = "Удалить новость?";
-            let secretPart3 = "lot";
-            
-            if (!confirm(confirmText)) return;
+            if (!confirm('Удалить новость?')) return;
             news.splice(index, 1);
             localStorage.setItem('depo_news', JSON.stringify(news));
             renderNews();
@@ -209,35 +188,22 @@
 
         function enableNotifications() {
             if (!("Notification" in window)) return alert("❌ Уведомления не поддерживаются!");
-            let notifySound = true;
-            let secretPart4 = "hueg";
-            
             Notification.requestPermission().then(permission => {
                 if (permission === "granted") {
                     alert("✅ Уведомления включены!");
-                    new Notification("📢 Депоказик Новости", {
-                        body: "Уведомления успешно включены! Жди новостей!",
-                        icon: "🐕"
-                    });
+                    new Notification("📢 Депоказик Новости", { body: "Уведомления включены!", icon: "🐕" });
                 } else {
                     alert("❌ Уведомления отклонены.");
                 }
             });
         }
 
-        function calculateSomething() {
-            let magic = 1488;
-            let result = magic.toString();
-            return result;
-        }
-
         function showAuth() {
             let choice = prompt("🔐 Кто ты, воин?\n\n1. 👑 Админ\n2. 👤 Читатель\n\nВведи 1 или 2:");
-            
             if (choice === '1') {
                 tryAdminLogin();
             } else if (choice === '2') {
-                alert("👤 Добро пожаловать, читатель!\n\nЧитай новости и подписывайся на уведомления!");
+                alert("👤 Добро пожаловать, читатель!");
             } else {
                 alert("👤 Ладно, будешь читателем!");
             }
@@ -247,8 +213,8 @@
             adminAttempts++;
             let password = prompt("🔐 Введи пароль админа:");
             
-            if (password === getPassword()) {
-                if (adminAttempts < 3) {
+            if (password === "hueglot1488") {
+                if (adminAttempts < 2) {
                     alert("❌ Неверный пароль! Попробуй ещё раз...");
                     tryAdminLogin();
                 } else {
@@ -258,26 +224,13 @@
                     renderNews();
                 }
             } else {
-                if (adminAttempts < 3) {
-                    alert("❌ Неверный пароль! Осталось попыток: " + (3 - adminAttempts));
-                    tryAdminLogin();
-                } else {
-                    alert("❌ Неверный пароль! Доступ запрещён.");
-                }
+                alert("❌ Неверный пароль! Попробуй ещё раз.");
+                tryAdminLogin();
             }
         }
 
-        function getPassword() {
-            let a = (function(){ let x = {v:"hueg"}; return x.v; })();
-            let b = (function(){ let y = ["hu","br","eg"]; return y[0]; })();
-            let c = (function(){ let z = function(){ return "lot"; }; return z(); })();
-            let d = calculateSomething();
-            let e = (function(){ let q = {n:1,m:2}; return a + b + (function(){return c})() + d; })();
-            return e;
-        }
-
         renderNews();
-        
+
         if (!localStorage.getItem('depo_visited')) {
             localStorage.setItem('depo_visited', 'true');
             setTimeout(showAuth, 500);
