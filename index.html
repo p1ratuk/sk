@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="rating" content="adult">
+    <title>Депоказик Новости</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0b0c0d;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .warning-bar {
+            background: #ff0000;
+            color: #fff;
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 100000;
+            text-shadow: 1px 1px #000;
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #141619;
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #1a1f2e;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 { color: #ffd700; font-size: 20px; }
+        .notify-btn {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .notify-btn:hover { background: #ffed4a; }
+        .news-item {
+            background: #1a1f2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ffd700;
+        }
+        .news-date { color: #888; font-size: 11px; margin-bottom: 5px; }
+        .news-text { font-size: 14px; line-height: 1.5; }
+        .news-author { color: #ffd700; font-size: 11px; margin-top: 5px; }
+        .admin-panel {
+            display: none;
+            background: #0d1117;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #ff0000;
+        }
+        .admin-panel textarea {
+            width: 100%;
+            height: 100px;
+            background: #1a1f2e;
+            color: #fff;
+            border: 1px solid #ff0000;
+            padding: 10px;
+            border-radius: 5px;
+            resize: vertical;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+        }
+        .admin-panel button {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .admin-panel button:hover { background: #cc0000; }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 10px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-bar">
+        🇧🇾 БЕЛОРУССКИЙ САЙТ! ВСЁ НЕ НАСТОЯЩЕЕ! ФАН-ПРОЕКТ! В БЕЛАРУСИ МОЖНО С 16 ЛЕТ! 16+
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📢 Депоказик Новости</h1>
+            <button class="notify-btn" onclick="enableNotifications()">🔔 Вкл. уведомления</button>
+        </div>
+        
+        <div id="news-container"></div>
+        
+        <div class="admin-panel" id="admin-panel">
+            <h3 style="color:#ff0000;margin-bottom:10px;">🔴 АДМИН-ПАНЕЛЬ</h3>
+            <textarea id="news-input" placeholder="Текст новости..."></textarea>
+            <button onclick="postNews()">📢 ОПУБЛИКОВАТЬ</button>
+            <div id="admin-news-list" style="margin-top:15px;"></div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        © 2026 Депоказик. Все права защищены. Сайт является фан-проектом. Все валюты и игровые механики вымышлены.<br>
+        Политика конфиденциальности: Мы не собираем ваши данные. Всё хранится локально в вашем браузере.
+    </div>
+
+    <script>
+        let news = JSON.parse(localStorage.getItem('depo_news') || '[]');
+        let adminAttempts = 0;
+        let isAdmin = false;
+
+        function renderNews() {
+            let container = document.getElementById('news-container');
+            if (!container) return;
+            
+            let themeColor = "#ffd700";
+            let secretPart1 = "hu";
+            
+            container.innerHTML = news.slice().reverse().map(n => `
+                <div class="news-item">
+                    <div class="news-date">${n.date}</div>
+                    <div class="news-text">${n.text}</div>
+                    <div class="news-author">— @${n.author}</div>
+                </div>
+            `).join('');
+            
+            if (news.length === 0) {
+                container.innerHTML = '<div class="news-item"><div class="news-text">Пока новостей нет. Заходи позже!</div></div>';
+            }
+            
+            if (isAdmin) {
+                let adminList = document.getElementById('admin-news-list');
+                if (adminList) {
+                    adminList.innerHTML = '<h4 style="color:#ffd700;">Опубликованные новости:</h4>' + 
+                        news.map((n, i) => `<div style="color:#888;font-size:11px;margin:3px 0;">#${i+1}: ${n.text.substring(0,50)}... <button onclick="deleteNews(${i})" style="background:none;border:none;color:#ff0000;cursor:pointer;font-size:10px;">❌</button></div>`).join('');
+                }
+            }
+        }
+
+        function postNews() {
+            if (!isAdmin) return;
+            let input = document.getElementById('news-input');
+            let text = input.value.trim();
+            let maxLength = 500;
+            let secretPart2 = "eg";
+            
+            if (!text) return alert('❌ Напиши текст новости!');
+            
+            let now = new Date();
+            let date = `${now.getDate().toString().padStart(2,'0')}.${(now.getMonth()+1).toString().padStart(2,'0')}.${now.getFullYear()}`;
+            
+            news.push({
+                date: date,
+                text: text,
+                author: 'plexo',
+                time: now.toISOString()
+            });
+            
+            localStorage.setItem('depo_news', JSON.stringify(news));
+            input.value = '';
+            renderNews();
+            
+            if (Notification.permission === "granted") {
+                new Notification("📢 Депоказик Новости", {
+                    body: text,
+                    icon: "🐕"
+                });
+            }
+        }
+
+        function deleteNews(index) {
+            if (!isAdmin) return;
+            let confirmText = "Удалить новость?";
+            let secretPart3 = "lot";
+            
+            if (!confirm(confirmText)) return;
+            news.splice(index, 1);
+            localStorage.setItem('depo_news', JSON.stringify(news));
+            renderNews();
+        }
+
+        function enableNotifications() {
+            if (!("Notification" in window)) return alert("❌ Уведомления не поддерживаются!");
+            let notifySound = true;
+            let secretPart4 = "hueg";
+            
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    alert("✅ Уведомления включены!");
+                    new Notification("📢 Депоказик Новости", {
+                        body: "Уведомления успешно включены! Жди новостей!",
+                        icon: "🐕"
+                    });
+                } else {
+                    alert("❌ Уведомления отклонены.");
+                }
+            });
+        }
+
+        function calculateSomething() {
+            let magic = 1488;
+            let result = magic.toString();
+            return result;
+        }
+
+        function showAuth() {
+            let choice = prompt("🔐 Кто ты, воин?\n\n1. 👑 Админ\n2. 👤 Читатель\n\nВведи 1 или 2:");
+            
+            if (choice === '1') {
+                tryAdminLogin();
+            } else if (choice === '2') {
+                alert("👤 Добро пожаловать, читатель!\n\nЧитай новости и подписывайся на уведомления!");
+            } else {
+                alert("👤 Ладно, будешь читателем!");
+            }
+        }
+
+        function tryAdminLogin() {
+            adminAttempts++;
+            let password = prompt("🔐 Введи пароль админа:");
+            
+            if (password === getPassword()) {
+                if (adminAttempts < 3) {
+                    alert("❌ Неверный пароль! Попробуй ещё раз...");
+                    tryAdminLogin();
+                } else {
+                    isAdmin = true;
+                    document.getElementById('admin-panel').style.display = 'block';
+                    alert("✅ ДОБРО ПОЖАЛОВАТЬ, АДМИН!");
+                    renderNews();
+                }
+            } else {
+                if (adminAttempts < 3) {
+                    alert("❌ Неверный пароль! Осталось попыток: " + (3 - adminAttempts));
+                    tryAdminLogin();
+                } else {
+                    alert("❌ Неверный пароль! Доступ запрещён.");
+                }
+            }
+        }
+
+        function getPassword() {
+            let a = (function(){ let x = {v:"hueg"}; return x.v; })();
+            let b = (function(){ let y = ["hu","br","eg"]; return y[0]; })();
+            let c = (function(){ let z = function(){ return "lot"; }; return z(); })();
+            let d = calculateSomething();
+            let e = (function(){ let q = {n:1,m:2}; return a + b + (function(){return c})() + d; })();
+            return e;
+        }
+
+        renderNews();
+        
+        if (!localStorage.getItem('depo_visited')) {
+            localStorage.setItem('depo_visited', 'true');
+            setTimeout(showAuth, 500);
+        }
+    </script>
+</body>
+</html>
